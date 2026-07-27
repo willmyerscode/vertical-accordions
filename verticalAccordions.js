@@ -159,7 +159,6 @@ class WMVerticalAccordion {
       text.clientWidth;
       var titleSizes = title.getBoundingClientRect();
       var titleWidth = titleSizes.width;
-      console.log(titleWidth)
       this.totalTitleWidth += titleWidth;
       
       this.activeWidth = this.componentWidth - this.totalTitleWidth + 'px';
@@ -420,8 +419,17 @@ class WMVerticalAccordion {
       const doc = parser.parseFromString(html, "text/html");
       const selectedContent = doc.querySelector(selector);
 
-      // Return the outer HTML of the selected element or an empty string if not found
-      return selectedContent ? selectedContent.outerHTML : "";
+      if (!selectedContent) return "";
+
+      // Do not let fetched sections retain another page's Squarespace identity.
+      // In edit mode, data-page-sections can cause the editor to persist changes
+      // against the source portfolio item instead of the page being edited.
+      selectedContent.removeAttribute("data-page-sections");
+      selectedContent.querySelectorAll("[data-page-sections]").forEach(element => {
+        element.removeAttribute("data-page-sections");
+      });
+
+      return selectedContent.outerHTML;
     } catch (error) {
       console.error("Error fetching URL:", error);
       return "";
